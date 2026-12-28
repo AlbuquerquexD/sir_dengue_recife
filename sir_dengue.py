@@ -14,9 +14,8 @@ from scipy.optimize import brentq
 import matplotlib.pyplot as plt
 
 
-# ---------------------------------------------------------------------------
 # Parâmetros epidemiológicos e demográficos de referência
-# ---------------------------------------------------------------------------
+
 POP_RECIFE_2022 = 1_488_920  # IBGE, Censo Demográfico 2022
 INFECTED_INIT = 10           # Casos infecciosos iniciais (I0)
 RECOVERED_INIT = 0           # Recuperados/imunes iniciais (R0_comp)
@@ -24,9 +23,7 @@ DAYS = 180                   # Horizonte da simulação (dias)
 INFECTIOUS_PERIOD = 5.0      # Período virêmico típico: 4-5 dias (OMS) -> gamma = 0.20 /dia
 GAMMA = 1.0 / INFECTIOUS_PERIOD
 
-# Cenários de número básico de reprodução efetivo (R0)
-# Faixas baseadas em Sanches & Massad (2016) para Ribeirão Preto/SP (1,78-1,84 e 2,67)
-# e um cenário hipotético de controle abaixo do limiar epidêmico (R0 < 1).
+
 SCENARIOS = [
     {"nome": "Controle (R0 = 0,85)", "r0": 0.85, "cor": "#2a9d8f", "estilo": "--"},
     {"nome": "Moderado (R0 = 1,80)", "r0": 1.80, "cor": "#457b9d", "estilo": "-."},
@@ -53,7 +50,6 @@ def run_sir(
     days: int,
     points_per_day: int = 10,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]:
-    """Integra o modelo SIR via solve_ivp (RK45) e retorna (t, S, I, R, erro_conservacao)."""
     beta = r0_basic * gamma
     s0 = n_pop - i0 - r0_comp
     t_eval = np.linspace(0.0, float(days), days * points_per_day + 1)
@@ -88,13 +84,11 @@ def analytical_metrics(r0_basic: float, s0_frac: float, i0_frac: float) -> tuple
     else:
         i_max = i0_frac
 
-    # Raiz exata da equação transcendental: r_inf = 1 - s0 * exp(-R0 * r_inf)
     r_inf = float(brentq(lambda r: r - (1.0 - s0_frac * np.exp(-r0_basic * r)), 0.0, 1.0))
     return float(i_max), r_inf
 
 
 def configure_plot_style() -> None:
-    """Configura estética visual limpa compatível com periódicos científicos."""
     plt.rcParams.update({
         "font.size": 10,
         "axes.titlesize": 11,
@@ -109,7 +103,6 @@ def configure_plot_style() -> None:
 
 
 def plot_base_scenario(t: np.ndarray, s: np.ndarray, i: np.ndarray, r: np.ndarray, n_pop: int, r0_basic: float, out_path: Path) -> None:
-    """Figura 1: Evolução temporal S(t), I(t), R(t) para o cenário base."""
     peak_idx = int(np.argmax(i))
     t_peak = t[peak_idx]
     i_peak_pct = 100.0 * i[peak_idx] / n_pop
@@ -143,7 +136,6 @@ def plot_base_scenario(t: np.ndarray, s: np.ndarray, i: np.ndarray, r: np.ndarra
 
 
 def plot_scenarios(results: dict, n_pop: int, out_path: Path) -> None:
-    """Figura 2: Comparação entre cenários de R0 (prevalência e incidência acumulada)."""
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.3), sharex=True)
 
     for sc in SCENARIOS:
@@ -169,7 +161,6 @@ def plot_scenarios(results: dict, n_pop: int, out_path: Path) -> None:
 
 
 def plot_sensitivity_validation(n_pop: int, i0: int, gamma: float, out_path: Path) -> None:
-    """Figura 3: Validação numérica vs. solução analítica de Kermack-McKendrick."""
     r0_grid = np.linspace(0.8, 3.5, 46)
     s0_frac = (n_pop - i0) / n_pop
     i0_frac = i0 / n_pop
@@ -228,7 +219,6 @@ def main() -> None:
     for sc in SCENARIOS:
         r0_val = sc["r0"]
         beta = r0_val * GAMMA
-        # Horizonte ampliado na coleta de tamanho final assintótico
         t_long, _, _, r_long, _ = run_sir(POP_RECIFE_2022, INFECTED_INIT, RECOVERED_INIT, r0_val, GAMMA, days=400)
         t, s, i, r, cons_err = run_sir(POP_RECIFE_2022, INFECTED_INIT, RECOVERED_INIT, r0_val, GAMMA, days=DAYS)
 
