@@ -1,0 +1,5 @@
+cenario,R0,beta_dia,gamma_dia,pico_I_pessoas,pico_I_pct,pico_analitico_pct,dia_pico,taxa_ataque_final_num_pct,taxa_ataque_final_ana_pct,imunidade_coletiva_pct,erro_max_conservacao
+"Controle (R0 = 0,85)",0.85,0.170,0.200,10,0.00,0.00,0.0,0.00,0.00,0.00,1.63e-09
+"Moderado (R0 = 1,80)",1.80,0.360,0.200,175543,11.79,11.79,71.6,73.24,73.24,44.44,2.56e-09
+"Base (R0 = 2,00)",2.00,0.400,0.200,228443,15.34,15.34,58.9,79.68,79.68,50.00,1.40e-09
+"Alto (R0 = 2,67)",2.67,0.534,0.200,383622,25.77,25.77,37.3,91.25,91.25,62.55,2.56e-09
